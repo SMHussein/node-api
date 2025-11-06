@@ -1,16 +1,14 @@
 import { Router } from 'express'
+import { authenticateToken, hasAdminPermission } from '../middleware/auth.ts'
+import { getSpecificUser, getUsers } from '../controllers/userController.ts'
 
 const router = Router()
+router.use(authenticateToken)
 
-router.get('/', (req, res) => {
-  res.json({ message: 'users' })
-})
+router.get('/', authenticateToken, hasAdminPermission, getUsers)
+router.get('/:id', authenticateToken, hasAdminPermission, getSpecificUser)
 
-router.get('/:id', (req, res) => {
-  res.json({ message: 'got one user' })
-})
-
-router.put('/:id', (req, res) => {
+router.patch('/:id', (req, res) => {
   res.json({ message: 'user updated' })
 })
 

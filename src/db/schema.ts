@@ -6,6 +6,7 @@ import {
   timestamp,
   boolean,
   integer,
+  pgEnum,
 } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
@@ -17,7 +18,7 @@ export const users = pgTable('users', {
   password: varchar('password', {
     length: 255,
   }).notNull(),
-
+  role: varchar('role').notNull().default('USER'),
   firstName: varchar('first_name', { length: 50 }),
   lastName: varchar('last_name', { length: 50 }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -110,7 +111,9 @@ export const habitTagsRelations = relations(habitTags, ({ one }) => ({
 }))
 
 export type User = typeof users.$inferSelect
+export type NewUser = typeof users.$inferInsert
 export type Habit = typeof habits.$inferSelect
+export type NewHabit = typeof habits.$inferInsert
 export type Entry = typeof entries.$inferSelect
 export type Tag = typeof tags.$inferSelect
 export type HabitTag = typeof habitTags.$inferSelect

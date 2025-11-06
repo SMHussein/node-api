@@ -2,43 +2,28 @@ import { Router } from 'express'
 import type { Request, Response } from 'express'
 import { validateBody, validateparams } from '../middleware/validation.ts'
 import { z } from 'zod'
+import { authenticateToken } from '../middleware/auth.ts'
+import {
+  createHabit,
+  deleteHabit,
+  getUserHabits,
+  updateHabit,
+} from '../controllers/habitsController.ts'
 
 const createHabitSchema = z.object({
   name: z.string(),
-})
-
-const createParamSchema = z.object({
-  id: z.string().min(3),
+  description: z.string().optional(),
+  frequency: z.string(),
+  targetCount: z.number().optional(),
+  tagIds: z.array(z.string()).optional(),
 })
 
 const router = Router()
+router.use(authenticateToken)
 
-router.get('/', (req: Request, res: Response) => {
-  res.json({ message: 'habits' })
-})
-
-router.get('/:id', (req: Request, res: Response) => {
-  res.json({ message: 'got one habit' })
-})
-
-router.post(
-  '/',
-  validateBody(createHabitSchema),
-  (req: Request, res: Response) => {
-    res.json({ message: 'created habit' }).status(201)
-  }
-)
-
-router.delete('/:id', (req: Request, res: Response) => {
-  res.json({ message: 'deleted habit' })
-})
-
-router.post(
-  '/:id/complete',
-  [validateparams(createParamSchema), validateBody(createHabitSchema)],
-  (req: Request, res: Response) => {
-    res.json({ message: 'habit completed' }).status(201)
-  }
-)
+router.get('/', getUserHabits)
+router.post('/', validateBody(createHabitSchema), createHabit)
+router.patch('/:id', updateHabit)
+router.delete('/:id', deleteHabit)
 
 export default router

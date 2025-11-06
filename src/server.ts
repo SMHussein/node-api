@@ -6,6 +6,7 @@ import helmet from 'helmet'
 import cors from 'cors'
 import morgan from 'morgan'
 import { isTest } from '../env.ts'
+import { APIError } from './middleware/errorHandler.ts'
 
 const app = express()
 app.use(helmet())
@@ -17,10 +18,6 @@ app.use(
     skip: () => isTest()
   })
 )
-
-app.get('/health', (req, res) => {
-  res.json({ message: 'Hello!' }).status(200)
-})
 
 app.use('/api/auth', authRoutes)
 app.use('/api/users', userRoutes)
